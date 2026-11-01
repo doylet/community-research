@@ -124,4 +124,21 @@ describe("/search csv", () => {
     expect(bad.status).toBe(400)
     expect(await bad.text()).toContain("Invalid Reddit thread ID")
   })
+
+  it("falls back to client credentials when the password grant is refused", async () => {
+    const grants: string[] = []
+    const f = (async (input: any, init?: RequestInit) => {
+      const url = new URL(String(input))
+      if (url.pathname === "/api/v1/access_token") {
+        const grant = new URLSearchParams(String(init?.body)).get("grant_type")!
+        grants.push(grant)
+        if (grant === "password") return Response.json({ error: "unauthorized_client" }, { status: 401 })
+        return Response.json({ access_token: "tok", expires_in: 3600 })
+      }
+      return Response.json(threadListing([]))
+    }) as typeof fetch
+    const r = await call("/api/thread?thread_id=abc123", f, { ...ENV, REDDIT_USERNAME: "u", REDDIT_PASSWORD: "p" })
+    expect(r.status).toBe(200)
+    expect(grants).toEqual(["password", "client_credentials"])
+  })
 })

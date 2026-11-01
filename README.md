@@ -13,7 +13,7 @@ npm run dev                      # http://localhost:8787
 
 ## Configuration
 
-Secrets (set with `npx wrangler secret put NAME`, or in `.dev.vars` locally): `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `REDDIT_USER_AGENT`; optionally `REDDIT_USERNAME`, `REDDIT_PASSWORD` (not needed for read-only access).
+Secrets (set with `npx wrangler secret put NAME`, or in `.dev.vars` locally): `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `REDDIT_USER_AGENT`; optionally `REDDIT_USERNAME`, `REDDIT_PASSWORD` (not needed for read-only access). The password login only works if the Reddit app is a "script" type; otherwise the API automatically falls back to read-only client credentials.
 
 Optional vars (see `backend/wrangler.jsonc`): `REDDIT_TIMEOUT_SECONDS` (10), `REDDIT_REPLACE_MORE_LIMIT` (32, or `none`), `MCP_RETRY_ATTEMPTS` (3), `MCP_RETRY_BACKOFF_SECONDS` (0.5), `MCP_MAX_COMMENTS` (2000), `MCP_MAX_SEARCH_LIMIT` (100), `COMMUNITY_RESEARCH_FRONTEND_URL`.
 
