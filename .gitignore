@@ -46,3 +46,7 @@ secrets.json
 Pipfile
 Pipfile.lock
 poetry.lock
+# Cloudflare
+.wrangler/
+.dev.vars
+node_modules/

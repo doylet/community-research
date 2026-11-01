@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "community-research-backend",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    { "pattern": "community-research-api.doylet.net", "custom_domain": true },
+    { "pattern": "community-research-mcp.doylet.net", "custom_domain": true }
+  ],
+  "vars": {
+    "COMMUNITY_RESEARCH_FRONTEND_URL": "https://community-research.doylet.net"
+  }
+}

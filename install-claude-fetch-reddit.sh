@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SERVER_NAME="fetch-reddit"
-MCP_URL="${1:-https://community-research-mcp.onrender.com/mcp}"
+MCP_URL="${1:-https://community-research-mcp.doylet.net/mcp}"
 CLAUDE_DIR="${HOME}/Library/Application Support/Claude"
 CONFIG_PATH="${CLAUDE_DIR}/claude_desktop_config.json"
 MCP_REMOTE_PACKAGE="${MCP_REMOTE_PACKAGE:-mcp-remote@0.1.37}"

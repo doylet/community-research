@@ -1,0 +1,7 @@
+REDDIT_CLIENT_ID="your_client_id_here"
+REDDIT_CLIENT_SECRET="your_client_secret_here"
+REDDIT_USER_AGENT="your_app_name_here"
+# REDDIT_USERNAME=""
+# REDDIT_PASSWORD=""
+# REDDIT_REPLACE_MORE_LIMIT=32
+# MCP_RETRY_ATTEMPTS=3
