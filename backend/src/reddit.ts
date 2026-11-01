@@ -5,10 +5,12 @@ export type Fetcher = typeof fetch
 
 type Listing = { kind: string; data: any }
 
+let lastReadOnly = true
 let cachedToken: { value: string; expires: number; key: string } | null = null
 
 export function resetTokenCache() {
   cachedToken = null
+  lastReadOnly = true
 }
 
 function unavailable(msg: string) {
@@ -50,30 +52,42 @@ export class RedditClient {
     if (cachedToken && cachedToken.key === key && cachedToken.expires > Date.now() + 30_000) {
       return cachedToken.value
     }
-    const body = new URLSearchParams(
-      username && password
-        ? { grant_type: "password", username, password }
-        : { grant_type: "client_credentials" },
-    )
-    const res = await this.timed("https://www.reddit.com/api/v1/access_token", {
-      method: "POST",
-      headers: {
-        Authorization: "Basic " + btoa(`${clientId}:${clientSecret}`),
-        "User-Agent": this.cfg.userAgent,
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body,
-    })
-    if (res.status >= 500 || res.status === 429) throw mapStatus(res.status)
-    let json: any = null
-    try {
-      json = await res.json()
-    } catch {}
-    if (!res.ok || !json?.access_token) {
-      throw new AppError(ErrorCode.AUTH_CONFIGURATION_ERROR, "Reddit authentication failed")
+    const grants: Record<string, string>[] = []
+    if (username && password) grants.push({ grant_type: "password", username, password })
+    grants.push({ grant_type: "client_credentials" })
+
+    let accessToken: string | undefined
+    let expiresIn = 3600
+    let readOnly = false
+    for (const [i, grant] of grants.entries()) {
+      const res = await this.timed("https://www.reddit.com/api/v1/access_token", {
+        method: "POST",
+        headers: {
+          Authorization: "Basic " + btoa(`${clientId}:${clientSecret}`),
+          "User-Agent": this.cfg.userAgent,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams(grant),
+      })
+      if (res.status >= 500 || res.status === 429) throw mapStatus(res.status)
+      let json: any = null
+      try {
+        json = await res.json()
+      } catch {}
+      if (res.ok && json?.access_token) {
+        accessToken = json.access_token
+        expiresIn = json.expires_in ?? 3600
+        readOnly = grant.grant_type === "client_credentials"
+        break
+      }
+      // Non-script apps can't use the password grant; fall back to read-only.
+      if (i === grants.length - 1) {
+        throw new AppError(ErrorCode.AUTH_CONFIGURATION_ERROR, "Reddit authentication failed")
+      }
     }
-    cachedToken = { value: json.access_token, expires: Date.now() + (json.expires_in ?? 3600) * 1000, key }
-    return json.access_token
+    lastReadOnly = readOnly
+    cachedToken = { value: accessToken!, expires: Date.now() + expiresIn * 1000, key }
+    return accessToken!
   }
 
   async get(path: string, params: Record<string, string | number> = {}, subredditCheck = false): Promise<any> {
@@ -114,7 +128,7 @@ export class RedditClient {
   }
 
   isReadOnly(): boolean {
-    return !(this.cfg.username && this.cfg.password)
+    return lastReadOnly
   }
 }
 
