@@ -64,6 +64,12 @@ describe("routes", () => {
     expect(body.data[0].selftext).toHaveLength(500)
   })
 
+  it.each(["", "&subreddit="])("search defaults a missing subreddit to all (%j)", async (param) => {
+    const { f, calls } = fakeFetch({ "/r/all/search": () => Response.json({ data: { children: [{ data: { id: "p1", title: "Hi", permalink: "/r/x/p1" } }] } }) })
+    expect((await call(`/api/search_posts?query=flask${param}`, f)).status).toBe(200)
+    expect(calls).toContain("/r/all/search")
+  })
+
   it.each([
     [404, "NOT_FOUND", 404],
     [403, "FORBIDDEN", 403],

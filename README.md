@@ -65,7 +65,7 @@ Example config:
       "command": "npx",
       "args": [
         "-y",
-        "mcp-remote",
+        "mcp-remote@0.1.38",
         "https://community-research-mcp.doylet.net/mcp"
       ]
     }
@@ -76,9 +76,21 @@ Install helper script (macOS):
 
 ./install-claude-fetch-reddit.sh
 
+Optional bridge version override:
+
+MCP_REMOTE_VERSION=0.1.38 ./install-claude-fetch-reddit.sh
+
 Optional custom MCP URL:
 
 ./install-claude-fetch-reddit.sh https://community-research-mcp.doylet.net/mcp
+
+Bridge diagnostics helper (verbose `mcp-remote` logs):
+
+./scripts/diagnose-mcp-remote.sh
+
+Optional URL + version override for diagnostics:
+
+MCP_REMOTE_VERSION=0.1.38 ./scripts/diagnose-mcp-remote.sh https://community-research-mcp.doylet.net/mcp
 
 After saving config, fully quit and reopen Claude Desktop.
 

@@ -23,6 +23,13 @@ describe("/mcp", () => {
     expect(env.data).toHaveLength(2)
   })
 
+  it("search_subreddit defaults to all", async () => {
+    const { f, calls } = fakeFetch({ "/r/all/search": () => Response.json({ data: { children: [{ data: { id: "p1", title: "Hi", permalink: "/r/x/p1" } }] } }) })
+    const res: any = await (await call("/mcp", f, ENV, rpc("tools/call", { name: "search_subreddit", arguments: { query: "flask" } }))).json()
+    expect(JSON.parse(res.result.content[0].text).success).toBe(true)
+    expect(calls).toContain("/r/all/search")
+  })
+
   it("invalid input yields an error envelope", async () => {
     const { f } = fakeFetch({})
     const res: any = await (await call("/mcp", f, ENV, rpc("tools/call", { name: "fetch_thread_comments", arguments: { thread_id: "bad" } }))).json()

@@ -80,7 +80,7 @@ export async function handleRequest(
       case "/api/search_posts": {
         const limit = parseInteger(url.searchParams.get("limit"), "limit") ?? 25
         const { result, retries } = await service.searchPosts(
-          url.searchParams.get("subreddit") ?? "",
+          url.searchParams.get("subreddit")?.trim() || "all",
           url.searchParams.get("query") ?? "",
           limit,
           url.searchParams.get("sort") ?? "relevance",

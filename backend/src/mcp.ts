@@ -31,9 +31,9 @@ export function createMcpServer(service: RedditService): McpServer {
   server.registerTool(
     "search_subreddit",
     {
-      description: "Search posts in a subreddit. Returns a success/error envelope whose data is a list of matching posts.",
+      description: "Search posts in a subreddit, or across all of Reddit by default. Returns a success/error envelope whose data is a list of matching posts.",
       inputSchema: {
-        subreddit: z.string().describe("Subreddit name without the r/ prefix"),
+        subreddit: z.string().default("all").describe("Subreddit name without the r/ prefix; use 'all' to search across Reddit"),
         query: z.string().describe("Search query"),
         limit: z.number().int().min(1).max(100).default(25).describe("Maximum posts to return"),
         sort: z.string().default("relevance").describe("relevance, hot, top, new or comments"),
