@@ -49,7 +49,11 @@ for node_bin in "${NODE_CANDIDATES[@]:-}"; do
     fi
 done
 
-NPX_CMD="${BEST_NODE%/node}/npx"
+NODE_BIN_DIR="${BEST_NODE%/node}"
+NPX_CMD="${NODE_BIN_DIR}/npx"
+# npx and mcp-remote find node through PATH, and Claude Desktop can put an older
+# nvm version first. Pin PATH so both run on the Node selected above.
+LAUNCH_PATH="${NODE_BIN_DIR}:/usr/bin:/bin:/usr/sbin:/sbin"
 
 if [[ -z "$BEST_NODE" || ! -x "$NPX_CMD" ]]; then
     echo "Error: npx not found. Install Node.js 22+ and rerun." >&2
@@ -71,7 +75,7 @@ cp "$CONFIG_PATH" "$BACKUP_PATH"
 
 tmp_file="$(mktemp)"
 
-python3 - "$CONFIG_PATH" "$tmp_file" "$SERVER_NAME" "$MCP_URL" "$NPX_CMD" "$MCP_REMOTE_PACKAGE" <<'PY'
+python3 - "$CONFIG_PATH" "$tmp_file" "$SERVER_NAME" "$MCP_URL" "$NPX_CMD" "$MCP_REMOTE_PACKAGE" "$LAUNCH_PATH" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -82,6 +86,7 @@ server_name = sys.argv[3]
 mcp_url = sys.argv[4]
 npx_cmd = sys.argv[5]
 mcp_remote_package = sys.argv[6]
+launch_path = sys.argv[7]
 
 try:
     data = json.loads(config_path.read_text(encoding="utf-8"))
@@ -96,8 +101,10 @@ if not isinstance(servers, dict):
     servers = {}
 
 servers[server_name] = {
-    "command": npx_cmd,
+    "command": "/usr/bin/env",
     "args": [
+        f"PATH={launch_path}",
+        npx_cmd,
         "-y",
         mcp_remote_package,
         mcp_url,
