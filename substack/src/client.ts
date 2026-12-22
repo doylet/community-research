@@ -1,6 +1,5 @@
 import { isIP } from "node:net"
 import { AppError, ErrorCode } from "../../backend/src/errors"
-import { LOGIN_HINT } from "./session"
 
 const ORIGIN = "https://substack.com"
 const USER_AGENT = "community-research-substack/1.0"
@@ -11,7 +10,13 @@ const TIMEOUT_MS = 15_000
 const MAX_REDIRECTS = 3
 
 export type Params = Record<string, string | undefined>
+/** Next free time for a request. Share one between clients to space their requests together. */
+export type Pacer = { next: number }
+
 export type ClientOptions = {
+  /** Tells the user how to fix a missing or expired login. */
+  loginHint?: string
+  pacer?: Pacer
   cookie?: () => string | null
   fetcher?: typeof fetch
   sleep?: (ms: number) => Promise<void>
@@ -22,13 +27,16 @@ export type ClientOptions = {
 export class SubstackClient {
   retries = 0
   private queue: Promise<unknown> = Promise.resolve()
-  private lastRequest = -Infinity
+  private pacer: Pacer
+  private loginHint: string
   private cookie: () => string | null
   private fetcher: typeof fetch
   private sleep: (ms: number) => Promise<void>
   private now: () => number
 
   constructor(opts: ClientOptions = {}) {
+    this.pacer = opts.pacer ?? { next: 0 }
+    this.loginHint = opts.loginHint ?? "Save a Substack session cookie first."
     this.cookie = opts.cookie ?? (() => null)
     this.fetcher = opts.fetcher ?? ((...a) => fetch(...a))
     this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)))
@@ -40,7 +48,7 @@ export class SubstackClient {
     return this.enqueue(() => {
       const cookie = this.cookie()
       if (requireLogin && !cookie) {
-        throw new AppError(ErrorCode.AUTH_CONFIGURATION_ERROR, `This needs a Substack login. ${LOGIN_HINT}`)
+        throw new AppError(ErrorCode.AUTH_CONFIGURATION_ERROR, `This needs a Substack login. ${this.loginHint}`)
       }
       return this.request(url(ORIGIN, path, params), cookie)
     })
@@ -71,7 +79,7 @@ export class SubstackClient {
           }
         }
         await res.body?.cancel()
-        error = mapStatus(res.status, Boolean(cookie))
+        error = mapStatus(res.status, Boolean(cookie), this.loginHint)
         const retryAfter = Number(res.headers.get("retry-after")) * 1000
         if (retryAfter > MAX_RETRY_AFTER_MS) error.retryable = false
         if (retryAfter > 0) wait = Math.max(wait ?? 0, retryAfter)
@@ -87,9 +95,11 @@ export class SubstackClient {
 
   private async follow(target: URL, cookie: string | null): Promise<Response> {
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-      const gap = this.lastRequest + MIN_GAP_MS - this.now()
-      if (gap > 0) await this.sleep(gap)
-      this.lastRequest = this.now()
+      // Reserve the slot before waiting, so clients that share a pacer never pick the same one.
+      const now = this.now()
+      const start = Math.max(now, this.pacer.next)
+      this.pacer.next = start + MIN_GAP_MS
+      if (start > now) await this.sleep(start - now)
 
       const headers: Record<string, string> = { Accept: "application/json", "User-Agent": USER_AGENT }
       if (cookie && target.origin === ORIGIN) headers.Cookie = cookie
@@ -125,14 +135,14 @@ function isPublicHost(host: string): boolean {
   return host.includes(".") && !host.startsWith("[") && !isIP(host) && !/\.(local|localhost|internal|lan|home|arpa)$/i.test(host)
 }
 
-export function mapStatus(status: number, loggedIn: boolean): AppError {
+export function mapStatus(status: number, loggedIn: boolean, loginHint: string): AppError {
   if (status === 429) {
     return new AppError(ErrorCode.UPSTREAM_RATE_LIMIT, "Substack rate limit exceeded. Wait a few minutes.", true)
   }
   if (status === 401) {
     return new AppError(
       ErrorCode.AUTH_CONFIGURATION_ERROR,
-      `${loggedIn ? "Substack rejected the saved session. It may have expired." : "This needs a Substack login."} ${LOGIN_HINT}`,
+      `${loggedIn ? "Substack rejected the saved session. It may have expired." : "This needs a Substack login."} ${loginHint}`,
     )
   }
   if (status === 403) return new AppError(ErrorCode.FORBIDDEN, "Substack denied access to this resource")

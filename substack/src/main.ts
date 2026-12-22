@@ -3,7 +3,9 @@ import { SubstackClient } from "./client"
 import { claudeConfigPath, installClaude } from "./install"
 import { createServer } from "./server"
 import { SubstackService } from "./service"
-import { cookiePath, deleteCookie, loadCookie, saveCookie } from "./session"
+import { cookiePath, deleteCookie, loadCookie, LOGIN_HINT, saveCookie } from "./session"
+
+const options = { cookie: loadCookie, loginHint: LOGIN_HINT }
 
 /** Reads one line without showing it, so the cookie stays out of the terminal and shell history. */
 function readHidden(prompt: string): Promise<string> {
@@ -45,12 +47,12 @@ async function login() {
   const input = await readHidden("Paste the value (hidden), then press Enter: ")
   saveCookie(input)
   console.error(`Saved to ${cookiePath()} (readable only by you).`)
-  const subs = await new SubstackService(new SubstackClient({ cookie: loadCookie })).listSubscriptions()
+  const subs = await new SubstackService(new SubstackClient(options)).listSubscriptions()
   console.error(`Login works. Subscriptions found: ${subs.length}`)
 }
 
 async function check() {
-  const service = new SubstackService(new SubstackClient({ cookie: loadCookie }))
+  const service = new SubstackService(new SubstackClient(options))
   let failed = 0
   const step = async (name: string, fn: () => Promise<string>) => {
     try {
@@ -86,7 +88,7 @@ async function check() {
 
 async function main() {
   const command = process.argv[2]
-  if (!command) return createServer({ cookie: loadCookie }).connect(new StdioServerTransport())
+  if (!command) return createServer(options).connect(new StdioServerTransport())
   if (command === "login") return login()
   if (command === "logout") {
     deleteCookie()

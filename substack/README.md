@@ -1,8 +1,11 @@
-# Substack MCP server (local)
+# Substack MCP server
 
-A read-only MCP server that searches Substack and reads posts with your own login. It runs on your computer over stdio. Do not deploy it: anyone who can call it reads with your account.
+A read-only MCP server that searches Substack and reads posts with your own login. It has two versions with the same tools:
 
-## Set up
+- **Local:** runs on your computer over stdio, for Claude Desktop and Claude Code.
+- **Remote:** a Cloudflare Worker for one person, for Claude on iOS and the web. Cloudflare Access handles the login.
+
+## Set up the local version
 
 Needs Node.js 22 or later.
 
@@ -36,7 +39,7 @@ Responses use the envelope and error codes in the [main README](../README.md#mcp
 
 Limits: Substack publications on a custom domain must be given by subdomain or post ID, which the search tools return. Comments on subscriber-only posts can be missing, because comments are read without the cookie.
 
-## Session cookie
+## Session cookie (local version)
 
 - `npm run login` asks for the `substack.sid` value with hidden input. For a paid post that still shows a preview, log in again with `substack.sid=...; substack.lli=...`.
 - It is stored unencrypted in `~/.config/community-research/substack-cookie`, readable only by your user (file permissions do not apply on Windows). `SUBSTACK_COOKIE_FILE` changes the location.
@@ -44,9 +47,28 @@ Limits: Substack publications on a custom domain must be given by subdomain or p
 - It expires after about 90 days. Run `npm run login` again; no restart is needed.
 - `npm run logout` deletes the local copy. To end the session itself, sign out on Substack.
 
+## Remote version (Cloudflare)
+
+The Worker `substack-mcp` serves `https://substack-mcp.doylet.net/mcp`. The Access application `substack-mcp` allows one email address and uses Managed OAuth (beta), so Claude can sign in. The Worker also verifies the Access token on every request, and returns 403 without one.
+
+**Never remove the Access application or add a bypass policy to it.** If you recreate it, update `ACCESS_AUD` in `wrangler.jsonc`.
+
+```bash
+npm install
+npx wrangler login      # once per computer
+npm run deploy
+npm run remote-login    # paste the substack.sid value at the hidden prompt
+```
+
+Then add it to Claude: on claude.ai, open the connector settings, add a custom connector with the URL above, and sign in with the emailed PIN. The connector is then available in the iOS app. Claude asks you to sign in again after about two weeks.
+
+- The cookie is stored as an encrypted Worker secret. Run `npm run remote-login` again when it expires.
+- To stop access, delete the secret with `npx wrangler secret delete SUBSTACK_COOKIE`, and sign out on Substack.
+- One-second spacing applies within each Worker instance. Cloudflare can run more than one instance.
+
 ## Terms and request volume
 
-This uses undocumented Substack endpoints, which can change without notice. Substack's [Terms of Use](https://substack.com/tos) prohibit crawling and scraping, with no stated exception for research, so use can put your account at risk. The server runs only when a tool is called, sends one request at a time at least one second apart, returns one page per call, and stores no Substack content.
+This uses undocumented Substack endpoints, which can change without notice. Substack's [Terms of Use](https://substack.com/tos) prohibit crawling and scraping, with no stated exception for research, so use can put your account at risk. Requests from the remote version come from Cloudflare, which Substack may be more likely to limit. The server runs only when a tool is called, sends one request at a time at least one second apart, returns one page per call, and stores no Substack content.
 
 ## Tests
 

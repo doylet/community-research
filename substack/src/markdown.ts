@@ -1,3 +1,4 @@
+import { createDocument } from "@mixmark-io/domino"
 import TurndownService from "turndown"
 
 const WIDGETS = /\b(subscription-widget|button-wrapper|image-link-expand|digest-post-embed)/
@@ -17,5 +18,6 @@ turndown.addRule("images", {
 })
 turndown.remove(["script", "style", "button", "form"])
 
-export const toMarkdown = (html: string) => turndown.turndown(html).replace(/\n{3,}/g, "\n\n").trim()
+// Parse here: the turndown build that bundlers pick for Workers expects a browser DOMParser.
+export const toMarkdown = (html: string) => turndown.turndown(createDocument(html).body).replace(/\n{3,}/g, "\n\n").trim()
 export const countWords = (html: string) => html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length

@@ -18,7 +18,7 @@ export function fakeFetch(routes: Record<string, Route>) {
 export async function connect(routes: Record<string, Route>, cookie: string | null = null) {
   const { fetcher, calls } = fakeFetch(routes)
   const sleeps: number[] = []
-  const server = createServer({ fetcher, cookie: () => cookie, sleep: async (ms) => void sleeps.push(ms), now: () => 0 })
+  const server = createServer({ fetcher, cookie: () => cookie, loginHint: "Run `npm run login`.", sleep: async (ms) => void sleeps.push(ms), now: () => 0 })
   const client = new Client({ name: "test", version: "1" })
   const [a, b] = InMemoryTransport.createLinkedPair()
   await Promise.all([server.connect(a), client.connect(b)])

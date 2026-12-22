@@ -134,9 +134,9 @@ Error codes:
 - UPSTREAM_UNAVAILABLE
 - INTERNAL_ERROR
 
-## Substack (local MCP server)
+## Substack MCP server
 
-`substack/` is a separate, read-only MCP server that searches Substack with your own login. It runs only on your computer. See [substack/README.md](substack/README.md).
+`substack/` is a separate, read-only MCP server that searches Substack with your own login. It runs on your computer, or as a private Cloudflare Worker behind Cloudflare Access. See [substack/README.md](substack/README.md).
 
 ## Tests
 

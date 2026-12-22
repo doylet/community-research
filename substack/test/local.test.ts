@@ -4,7 +4,8 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { installClaude } from "../src/install"
 import { toMarkdown } from "../src/markdown"
-import { deleteCookie, loadCookie, parseCookie, saveCookie } from "../src/session"
+import { parseCookie } from "../src/cookie"
+import { deleteCookie, loadCookie, saveCookie } from "../src/session"
 
 const dir = () => mkdtempSync(join(tmpdir(), "substack-"))
 

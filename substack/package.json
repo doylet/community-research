@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/substack-mcp.cjs --log-level=warning",
     "login": "node dist/substack-mcp.cjs login",
@@ -11,10 +13,15 @@
     "check": "node dist/substack-mcp.cjs check",
     "install-claude": "node dist/substack-mcp.cjs install",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "dev:remote": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "remote-login": "wrangler secret put SUBSTACK_COOKIE"
   },
   "dependencies": {
+    "@mixmark-io/domino": "^2.3.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "jose": "^6.3.1",
     "turndown": "^7.2.5",
     "zod": "^3.25.76"
   },
@@ -23,6 +30,7 @@
     "@types/turndown": "^5.0.6",
     "esbuild": "^0.28.2",
     "typescript": "^5",
-    "vitest": "^3"
+    "vitest": "^3",
+    "wrangler": "^4.176.2"
   }
 }

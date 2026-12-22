@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "substack-mcp",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-22",
+  "compatibility_flags": ["nodejs_compat"],
+  // Reachable only on the hostname that Cloudflare Access protects.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "substack-mcp.doylet.net", "custom_domain": true }],
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "https://icy-sunset-2da9.cloudflareaccess.com",
+    "ACCESS_AUD": "472df92a270a19349c1dcbcc815f002d9c983bee0105b3fce0a4388caa98d75d"
+  },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}
