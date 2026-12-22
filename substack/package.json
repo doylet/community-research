@@ -1,0 +1,28 @@
+{
+  "name": "community-research-substack",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/substack-mcp.cjs --log-level=warning",
+    "login": "node dist/substack-mcp.cjs login",
+    "logout": "node dist/substack-mcp.cjs logout",
+    "check": "node dist/substack-mcp.cjs check",
+    "install-claude": "node dist/substack-mcp.cjs install",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "turndown": "^7.2.5",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/turndown": "^5.0.6",
+    "esbuild": "^0.28.2",
+    "typescript": "^5",
+    "vitest": "^3"
+  }
+}
