@@ -57,13 +57,15 @@ The Worker `substack-mcp` serves `https://substack-mcp.doylet.net/mcp`. The Acce
 npm install
 npx wrangler login      # once per computer
 npm run deploy
-npm run remote-login    # paste the substack.sid value at the hidden prompt
 ```
 
 Then add it to Claude: on claude.ai, open the connector settings, add a custom connector with the URL above, and sign in with the emailed PIN. The connector is then available in the iOS app. Claude asks you to sign in again after about two weeks.
 
-- The cookie is stored as an encrypted Worker secret. Run `npm run remote-login` again when it expires.
-- To stop access, delete the secret with `npx wrangler secret delete SUBSTACK_COOKIE`, and sign out on Substack.
+Search and free posts need no Substack login. For paid posts and subscriptions, open `https://substack-mcp.doylet.net/login` on any device, enter your Substack email, and enter the code that Substack emails you. When the session expires, Claude gives you this link again.
+
+- The page stores only the Substack session cookie, in a private Durable Object that Cloudflare encrypts at rest. It never stores your Substack email or the code. Each Access email address has its own session.
+- **Log out** on the page deletes the stored session. To end the session itself, sign out of all devices on Substack.
+- The login uses undocumented Substack endpoints. If Substack blocks it, use the local version.
 - One-second spacing applies within each Worker instance. Cloudflare can run more than one instance.
 
 ## Terms and request volume

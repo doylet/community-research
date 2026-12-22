@@ -12,5 +12,7 @@
     "ACCESS_TEAM_DOMAIN": "https://icy-sunset-2da9.cloudflareaccess.com",
     "ACCESS_AUD": "472df92a270a19349c1dcbcc815f002d9c983bee0105b3fce0a4388caa98d75d"
   },
+  "durable_objects": { "bindings": [{ "name": "SESSIONS", "class_name": "SubstackSession" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SubstackSession"] }],
   "observability": { "enabled": true, "traces": { "enabled": true } }
 }

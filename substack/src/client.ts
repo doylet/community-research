@@ -2,7 +2,7 @@ import { isIP } from "node:net"
 import { AppError, ErrorCode } from "../../backend/src/errors"
 
 const ORIGIN = "https://substack.com"
-const USER_AGENT = "community-research-substack/1.0"
+export const USER_AGENT = "community-research-substack/1.0"
 const MIN_GAP_MS = 1_000
 const BACKOFF_MS = [2_000, 5_000]
 const MAX_RETRY_AFTER_MS = 20_000
@@ -17,7 +17,7 @@ export type ClientOptions = {
   /** Tells the user how to fix a missing or expired login. */
   loginHint?: string
   pacer?: Pacer
-  cookie?: () => string | null
+  cookie?: () => string | null | Promise<string | null>
   fetcher?: typeof fetch
   sleep?: (ms: number) => Promise<void>
   now?: () => number
@@ -29,7 +29,7 @@ export class SubstackClient {
   private queue: Promise<unknown> = Promise.resolve()
   private pacer: Pacer
   private loginHint: string
-  private cookie: () => string | null
+  private cookie: NonNullable<ClientOptions["cookie"]>
   private fetcher: typeof fetch
   private sleep: (ms: number) => Promise<void>
   private now: () => number
@@ -45,8 +45,8 @@ export class SubstackClient {
 
   /** substack.com, with the session cookie when there is one. */
   get(path: string, params: Params = {}, requireLogin = false): Promise<any> {
-    return this.enqueue(() => {
-      const cookie = this.cookie()
+    return this.enqueue(async () => {
+      const cookie = await this.cookie()
       if (requireLogin && !cookie) {
         throw new AppError(ErrorCode.AUTH_CONFIGURATION_ERROR, `This needs a Substack login. ${this.loginHint}`)
       }
